@@ -3,6 +3,7 @@
 import { useRef, useLayoutEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import cn from 'clsx'
+import { ErrorBoundary } from '@/components/ErrorBoundary'
 
 interface NavigationWrapperProps {
   children: React.ReactNode
@@ -28,7 +29,8 @@ export function NavigationWrapper({ children }: NavigationWrapperProps) {
       )}
     >
       <div className='w-full max-w-xl'>
-        {children}
+        {/* Keyed by path so an error clears on navigation */}
+        <ErrorBoundary key={pathname}>{children}</ErrorBoundary>
       </div>
     </div>
   )
