@@ -15,13 +15,14 @@ export const metadata = {
   {(() => {
     const BASE_DELAY = 0.12
     const DELAY_STEP = 0.35
+    const MAX_STEPS = 5
     const reversedEntries = [...timelineEntries].reverse()
 
     return reversedEntries.map((entry, index) => (
       <TimelineEntry
         key={`${entry.year}-${entry.month}-${index}`}
         entry={entry}
-        delay={BASE_DELAY + index * DELAY_STEP}
+        delay={BASE_DELAY + Math.min(index, MAX_STEPS) * DELAY_STEP}
       />
     ))
   })()}
