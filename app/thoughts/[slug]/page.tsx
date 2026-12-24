@@ -1,30 +1,16 @@
 import { promises as fs } from 'fs'
 import path from 'path'
 import Link from 'next/link'
-import { notFound } from 'next/navigation'
 
-function isValidSlug(slug: string): boolean {
-  return /^[a-zA-Z0-9_-]+$/.test(slug)
-}
+export const dynamicParams = false
 
 type SlugParams = { slug: string }
 
 type PageProps = { params: Promise<SlugParams> }
 
 export default async function Page({ params }: PageProps) {
-  const resolvedParams = await params
-
-  if (!isValidSlug(resolvedParams.slug)) {
-    notFound()
-  }
-  
-  let MDXContent: React.ComponentType
-  try {
-    const mod = await import(`../_articles/${resolvedParams.slug}.mdx`)
-    MDXContent = mod.default
-  } catch {
-    notFound()
-  }
+  const { slug } = await params
+  const { default: MDXContent } = await import(`../_articles/${slug}.mdx`)
 
   return (
     <article
@@ -57,20 +43,11 @@ export async function generateStaticParams(): Promise<SlugParams[]> {
 type GenerateMetadataProps = { params: Promise<SlugParams> }
 
 export async function generateMetadata({ params }: GenerateMetadataProps) {
-  const resolvedParams = await params
+  const { slug } = await params
+  const { metadata } = await import(`../_articles/${slug}.mdx`)
 
-  if (!isValidSlug(resolvedParams.slug)) {
-    return {}
-  }
-  
-  try {
-    const mod = await import(`../_articles/${resolvedParams.slug}.mdx`)
-    const metadata = mod.metadata
-    return {
-      title: metadata.title,
-      description: metadata.description,
-    }
-  } catch {
-    return {}
+  return {
+    title: metadata.title,
+    description: metadata.description,
   }
 }
