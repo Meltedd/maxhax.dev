@@ -26,7 +26,7 @@ const sans = localFont({
 
 const mono = localFont({
   src: './_fonts/IosevkaFixedCurly-ExtendedMedium.woff2',
-  preload: true,
+  preload: false,
   variable: '--mono',
 })
 

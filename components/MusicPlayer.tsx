@@ -22,6 +22,7 @@ export function MusicPlayer({ src, title }: MusicPlayerProps) {
       </div>
       <AudioPlayer
         src={src}
+        preload="none"
         showJumpControls={false}
         customAdditionalControls={[]}
         customVolumeControls={[]}
