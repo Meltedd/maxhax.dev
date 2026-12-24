@@ -6,7 +6,6 @@ import localFont from 'next/font/local'
 import { EB_Garamond } from 'next/font/google'
 
 import { Navbar } from '@/components/Navbar'
-import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { NavigationWrapper } from '@/components/NavigationWrapper'
 import './globals.css'
 
@@ -79,9 +78,7 @@ export default function RootLayout({
           <main className='relative flex-1 [contain:inline-size]'>
             <div className='hidden mobile:block absolute left-0 w-px h-full bg-rurikon-border' />
             <NavigationWrapper>
-              <ErrorBoundary>
-                {children}
-              </ErrorBoundary>
+              {children}
             </NavigationWrapper>
           </main>
         </div>
