@@ -12,7 +12,7 @@ import './globals.css'
 const ebGaramond = EB_Garamond({
   subsets: ['latin'],
   variable: '--serif',
-  display: 'swap',
+  display: 'block',
   weight: ['400', '500', '600', '700', '800'],
   style: ['normal', 'italic'],
 })
