@@ -1,0 +1,52 @@
+---
+type Item = string | { text: string; href?: string; class?: string }
+
+interface Props {
+  as?: 'div' | 'p'
+  class?: string
+  start: number
+  step: number
+  paragraphs: Item[][]
+}
+
+const { as: Tag = 'p', class: className, start, step, paragraphs } = Astro.props
+
+const textOf = (item: Item) => (typeof item === 'string' ? item : item.text)
+const startsWithPunctuation = (item: Item) => /^[.,;:!?)'\]"]/.test(textOf(item))
+
+// Each word fades in slightly after the last. A link counts as one word.
+let count = 0
+const rendered = paragraphs.map((items) =>
+  items.map((item, i) => {
+    const { href, class: itemClass } = typeof item === 'string' ? {} : item
+    const text = textOf(item)
+    return {
+      href,
+      itemClass,
+      spaceBefore: i > 0 && !startsWithPunctuation(item),
+      words: (href ? [text] : text.split(' ')).map((word) => ({
+        word,
+        style: `animation-delay:${(start + count++ * step).toFixed(3)}s`,
+      })),
+    }
+  })
+)
+---
+
+{rendered.map((items) => (
+  <Tag class={className}>
+    {items.map(({ href, itemClass, spaceBefore, words }) => (
+      <>
+        {spaceBefore && ' '}
+        {words.map(({ word, style }, i) => (
+          <>
+            {i > 0 && ' '}
+            {href
+              ? <a href={href} class:list={['stagger-word underline decoration-1 underline-offset-4 font-semibold eb-garamond-italic', itemClass]} style={style}>{word}</a>
+              : <span class:list={['stagger-word', itemClass]} style={style}>{word}</span>}
+          </>
+        ))}
+      </>
+    ))}
+  </Tag>
+))}

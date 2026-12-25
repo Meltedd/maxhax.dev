@@ -1,0 +1,13 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+type Props = HTMLAttributes<'a'>
+
+const external = /^https?:\/\//.test(String(Astro.props.href))
+---
+
+<a
+  class="break-words underline decoration-1 underline-offset-4 font-semibold eb-garamond-italic text-[1.08em] focus:outline-none focus-visible:rounded-xs focus-visible:ring-2 focus-visible:ring-current focus-visible:ring-opacity-50 focus-visible:ring-offset-2"
+  draggable="false"
+  {...external && { target: '_blank', rel: 'noopener noreferrer' }}
+  {...Astro.props}><slot /></a>

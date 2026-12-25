@@ -1,0 +1,98 @@
+---
+import '../styles/global.css'
+import { Font } from 'astro:assets'
+import Analytics from '@vercel/analytics/astro'
+
+interface Props {
+  title?: string
+  description?: string
+}
+
+const SITE_NAME = 'Max Harari'
+const SITE_DESCRIPTION = 'Personal website and portfolio of Max Harari'
+
+const NAV_LINKS = [
+  { href: '/', label: 'about' },
+  { href: '/thoughts', label: 'thoughts' },
+  { href: '/whoami', label: 'whoami' },
+  { href: '/contact', label: 'say hi' },
+]
+
+const { title, description = SITE_DESCRIPTION } = Astro.props
+const { pathname } = Astro.url
+---
+
+<!doctype html>
+<html lang="en" class="overflow-x-hidden touch-manipulation">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title ? `${title} - ${SITE_NAME}` : SITE_NAME}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#fcfcfc" />
+    <meta name="color-scheme" content="only light" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:url" content="https://maxhax.dev" />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:title" content={SITE_NAME} />
+    <meta property="og:description" content={SITE_DESCRIPTION} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={SITE_NAME} />
+    <meta name="twitter:description" content={SITE_DESCRIPTION} />
+    <link rel="icon" href="/favicon.ico" type="image/x-icon" sizes="256x256" />
+    <link rel="icon" href="/icon.png" type="image/png" sizes="980x980" />
+    <Font cssVariable="--serif" preload />
+    {/* Preload Inter on every page except the homepage */}
+    <Font cssVariable="--sans" preload={pathname !== '/'} />
+    <Font cssVariable="--mono" />
+    <script is:inline>
+      // Play the homepage intro on first open and reload, not when moving between pages
+      const { type } = performance.getEntriesByType('navigation')[0]
+      const skipIntro = () => document.documentElement.classList.add('skip-animations')
+      if (type === 'back_forward' || (type === 'navigate' && document.referrer.startsWith(location.origin + '/'))) {
+        skipIntro()
+      }
+      // Skip the intro on pages restored from the back/forward cache
+      addEventListener('pageshow', (event) => event.persisted && skipIntro())
+    </script>
+  </head>
+  <body
+    class="w-full py-6 px-[clamp(1.5rem,3vw,3.5rem)] mobile:pl-0 mobile:pr-3 text-site-base text-rurikon-500 antialiased"
+  >
+    <div class="flex flex-col mobile:flex-row">
+      <nav class="w-full mobile:w-28 mobile:px-0 mobile:mr-6">
+        <ul
+          class="flex items-center justify-end gap-[clamp(1rem,1.5vw,1.25rem)] text-site-nav eb-garamond-italic pb-4 border-b border-rurikon-border/50 mobile:border-b-0 mobile:block mobile:sticky mobile:top-8 mobile:pb-4 mobile:text-right mobile:space-y-3"
+        >
+          {
+            NAV_LINKS.map(({ href, label }) => {
+              const isActive = pathname === href || pathname.startsWith(`${href}/`)
+              return (
+                <li class:list={['-mx-2', isActive ? 'text-rurikon-800' : 'text-rurikon-300 hover:text-rurikon-600']}>
+                  <a
+                    href={href}
+                    class="inline-block px-2 whitespace-nowrap mobile:w-full"
+                    draggable="false"
+                    aria-current={isActive ? 'page' : undefined}
+                  >
+                    {label}
+                  </a>
+                </li>
+              )
+            })
+          }
+        </ul>
+      </nav>
+      <main class="relative flex-1 [contain:inline-size]">
+        <div class="hidden mobile:block absolute left-0 w-px h-full bg-rurikon-border"></div>
+        <div class="pt-8 mobile:pt-4 mobile:px-8 sm:px-12 md:px-16">
+          <div class="w-full max-w-xl">
+            <slot />
+          </div>
+        </div>
+      </main>
+    </div>
+    <div hidden><Analytics /></div>
+  </body>
+</html>

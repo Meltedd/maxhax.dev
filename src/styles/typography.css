@@ -1,0 +1,58 @@
+h1 {
+  font-size: clamp(2rem, 5.2vw, 2.55rem);
+  line-height: 1.1em;
+  letter-spacing: -0.02em;
+
+  @media (min-width: 40rem) {
+    font-size: 2.55rem;
+  }
+}
+
+h2 {
+  font-size: 1.25rem;
+  font-variation-settings: 'wght' 400, var(--sans-variation);
+  line-height: 1.2em;
+  letter-spacing: -0.01em;
+}
+
+h3 {
+  font-size: 1.05rem;
+  line-height: 1.25em;
+  letter-spacing: -0.005em;
+}
+
+blockquote, nav {
+  font-family: var(--serif), Baskerville, Georgia, Cambria, 'Times New Roman', Times, serif;
+  font-optical-sizing: auto;
+  font-weight: 400;
+  font-variant-ligatures: contextual;
+  letter-spacing: -0.003em;
+  line-height: 1.5;
+}
+
+em, i {
+  font-style: italic;
+  font-synthesis: style;
+}
+
+.font-serif {
+  font-family: var(--serif), Baskerville, Georgia, Cambria, 'Times New Roman', Times, serif;
+  font-optical-sizing: auto;
+  font-variation-settings: 'wght' 400;
+  letter-spacing: -0.005em;
+}
+
+.font-serif.font-light {
+  font-weight: 300;
+  font-variation-settings: 'wght' 300;
+  letter-spacing: -0.008em;
+}
+
+.eb-garamond-italic {
+  font-family: var(--serif), Baskerville, Georgia, Cambria, 'Times New Roman', Times, serif;
+  font-style: italic;
+}
+
+h1.eb-garamond-italic {
+  font-weight: 800;
+}

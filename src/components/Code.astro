@@ -1,0 +1,22 @@
+---
+import type { CodeLanguage, ShikiConfig } from 'astro'
+import { Code } from 'astro:components'
+
+// Inline code can name its language with a trailing marker, e.g. `ret{:asm}`
+const html = await Astro.slots.render('default')
+const [, escaped, lang] = html.match(/^([^\n]+)\{:([\w+-]+)\}$/) ?? []
+const entities: Record<string, string> = { '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'", '&amp;': '&' }
+const code = escaped?.replace(/&(?:lt|gt|quot|amp|#39);/g, (entity) => entities[entity])
+
+const transformers: ShikiConfig['transformers'] = [
+  {
+    pre(node) {
+      delete node.properties.style
+      delete node.properties.tabindex
+    },
+  },
+]
+---
+{code
+  ? <Code inline code={code} lang={lang as CodeLanguage} theme="gruvbox-light-soft" transformers={transformers} />
+  : <code {...Astro.props} set:html={html} />}

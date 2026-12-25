@@ -2,7 +2,7 @@
 
 Source for [maxhax.dev](https://maxhax.dev).
 
-- Next.js 15
+- Astro
 - MDX
 - Tailwind v4
 

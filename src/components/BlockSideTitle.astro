@@ -1,0 +1,17 @@
+---
+interface Props {
+  title: string
+}
+
+const { title } = Astro.props
+---
+
+<figure class="my-9">
+  <div class="sidenote-content-wrap">
+    <div class="sidenote-content"><slot /></div>
+  </div>
+  <figcaption class="sidenote">
+    <span class="sr-only">Sidenote: </span>
+    {title}
+  </figcaption>
+</figure>

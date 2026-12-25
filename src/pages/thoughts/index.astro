@@ -1,0 +1,28 @@
+---
+import { getCollection } from 'astro:content'
+import Layout from '@/layouts/Layout.astro'
+
+const thoughts = await getCollection('thoughts')
+thoughts.sort((a, b) => b.data.date.localeCompare(a.data.date))
+---
+
+<Layout title="Thoughts">
+  <h1 class="text-page-title font-bold text-rurikon-700 page-title-gap tracking-tight eb-garamond-italic">
+    Thoughts
+  </h1>
+  <ul class="space-y-2">
+    {
+      thoughts.map(({ id, data }) => (
+        <li>
+          <a href={`/thoughts/${id}`} class="group flex gap-3 justify-between items-baseline" draggable="false">
+            <span class="block text-section-lede text-rurikon-600 font-serif eb-garamond-italic">{data.title}</span>
+            <span class="text-sm dot-leaders flex-1 text-rurikon-100 font-normal leading-none" />
+            <time class="block text-list-meta text-rurikon-300 group-hover:text-link-hover tabular-nums font-serif tracking-tight eb-garamond-italic link-hover-transition">
+              {data.date}
+            </time>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</Layout>

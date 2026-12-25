@@ -1,0 +1,29 @@
+---
+import { getCollection, render } from 'astro:content'
+import BlockSideTitle from '@/components/BlockSideTitle.astro'
+import Code from '@/components/Code.astro'
+import Image from '@/components/Image.astro'
+import Link from '@/components/Link.astro'
+import MusicPlayer from '@/components/MusicPlayer.astro'
+import Layout from '@/layouts/Layout.astro'
+
+export async function getStaticPaths() {
+  const thoughts = await getCollection('thoughts')
+  return thoughts.map((thought) => ({ params: { slug: thought.id }, props: { thought } }))
+}
+
+const { thought } = Astro.props
+const { Content } = await render(thought)
+---
+
+<Layout title={thought.data.title} description={thought.data.description}>
+  <article class="thought-article text-article-copy" lang="en">
+    <a
+      href="/thoughts"
+      class="inline-block mb-6 text-rurikon-400 hover:text-rurikon-700 text-base sm:text-lg eb-garamond-italic"
+    >
+      ← thoughts
+    </a>
+    <Content components={{ code: Code, img: Image, a: Link, BlockSideTitle, MusicPlayer }} />
+  </article>
+</Layout>

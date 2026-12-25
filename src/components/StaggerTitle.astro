@@ -1,0 +1,11 @@
+---
+interface Props {
+  text: string
+}
+
+const words = Astro.props.text.split(' ')
+---
+
+{words.map((word, i) => (
+  <>{i > 0 && ' '}<span class="stagger-title" style={`animation-delay:${0.1 + i * 0.2}s`}>{word}</span></>
+))}<span class="stagger-dot">.</span>
