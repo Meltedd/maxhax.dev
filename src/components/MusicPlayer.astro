@@ -2,9 +2,10 @@
 interface Props {
   src: string
   title: string
+  duration: string
 }
 
-const { src, title } = Astro.props
+const { src, title, duration } = Astro.props
 ---
 
 <music-player class="block my-[clamp(1.25rem,1.75vw,1.75rem)]" data-src={src}>
@@ -18,6 +19,7 @@ const { src, title } = Astro.props
     </button>
     <span class="time">00:00</span>
     <input type="range" min="0" value="0" step="any" aria-label="Seek" aria-valuetext="00:00" autocomplete="off" disabled />
+    <span>{duration}</span>
   </div>
 </music-player>
 
@@ -87,12 +89,12 @@ const { src, title } = Astro.props
   .player {
     display: flex;
     align-items: center;
-    gap: clamp(0.625rem, 1.2vw, 0.875rem);
+    gap: 0.625rem;
     max-width: clamp(350px, 55vw, 550px);
-    padding: clamp(0.625rem, 1.25vw, 0.875rem) clamp(1.125rem, 2.25vw, 1.375rem);
+    padding: 0.5rem 1.125rem 0.5rem 0.625rem;
     background: #f3ece4;
     border: 1px solid var(--color-rurikon-border);
-    border-radius: 1rem;
+    border-radius: 999px;
     box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.02);
   }
 
@@ -117,7 +119,7 @@ const { src, title } = Astro.props
     display: none;
   }
 
-  .time {
+  span {
     color: var(--color-rurikon-500);
     font-family: var(--serif);
     font-size: 1.1rem;
