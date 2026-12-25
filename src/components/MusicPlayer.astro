@@ -7,13 +7,74 @@ interface Props {
 const { src, title } = Astro.props
 ---
 
-<div class="my-[clamp(1.25rem,1.75vw,1.75rem)]">
-  <div class="music-player-title">{title}</div>
-  <audio controls preload="none" src={src}></audio>
-</div>
+<music-player class="block my-[clamp(1.25rem,1.75vw,1.75rem)]" data-src={src}>
+  <div class="title">{title}</div>
+  <div class="player">
+    <button type="button" aria-label="Play">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path class="play-icon" d="M10 16.5v-9l6 4.5M12 2A10 10 0 0 0 2 12a10 10 0 0 0 10 10a10 10 0 0 0 10-10A10 10 0 0 0 12 2" />
+        <path class="pause-icon" d="M15 16h-2V8h2m-4 8H9V8h2m1-6A10 10 0 0 0 2 12a10 10 0 0 0 10 10a10 10 0 0 0 10-10A10 10 0 0 0 12 2" />
+      </svg>
+    </button>
+    <span class="time">00:00</span>
+    <input type="range" min="0" value="0" step="any" aria-label="Seek" aria-valuetext="00:00" autocomplete="off" disabled />
+  </div>
+</music-player>
+
+<script>
+  const formatTime = (seconds: number): string =>
+    [seconds / 60, seconds % 60].map((part) => String(Math.floor(part)).padStart(2, '0')).join(':')
+
+  class MusicPlayer extends HTMLElement {
+    audio = new Audio()
+
+    connectedCallback() {
+      const { audio } = this
+      const button = this.querySelector('button')!
+      const time = this.querySelector('.time')!
+      const slider = this.querySelector('input')!
+
+      const showState = () => {
+        this.toggleAttribute('data-playing', !audio.paused)
+        button.ariaLabel = audio.paused ? 'Play' : 'Pause'
+      }
+
+      const showTime = () => {
+        slider.value = String(audio.currentTime)
+        slider.style.setProperty('--progress', `${(audio.currentTime / audio.duration) * 100}%`)
+        time.textContent = slider.ariaValueText = formatTime(audio.currentTime)
+      }
+
+      button.addEventListener('click', () => {
+        if (audio.paused) audio.play().catch(() => audio.pause())
+        else audio.pause()
+      })
+      slider.addEventListener('input', () => {
+        audio.currentTime = Number(slider.value)
+        showTime()
+      })
+      audio.addEventListener('loadedmetadata', () => {
+        slider.max = String(audio.duration)
+        slider.disabled = false
+      })
+      audio.addEventListener('timeupdate', showTime)
+      audio.addEventListener('play', showState)
+      audio.addEventListener('pause', showState)
+
+      audio.preload = 'none'
+      audio.src = this.dataset.src!
+    }
+
+    disconnectedCallback() {
+      this.audio.pause()
+    }
+  }
+
+  customElements.define('music-player', MusicPlayer)
+</script>
 
 <style>
-  .music-player-title {
+  .title {
     color: var(--color-rurikon-600);
     font-family: var(--serif);
     font-weight: 500;
@@ -23,13 +84,74 @@ const { src, title } = Astro.props
     letter-spacing: -0.003em;
   }
 
-  audio {
-    width: 100%;
-    max-width: 550px;
+  .player {
+    display: flex;
+    align-items: center;
+    gap: clamp(0.625rem, 1.2vw, 0.875rem);
+    max-width: clamp(350px, 55vw, 550px);
+    padding: clamp(0.625rem, 1.25vw, 0.875rem) clamp(1.125rem, 2.25vw, 1.375rem);
+    background: #f3ece4;
+    border: 1px solid var(--color-rurikon-border);
+    border-radius: 1rem;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.02);
   }
 
-  audio::-webkit-media-controls-enclosure {
-    background: #f3ece4;
-    border-radius: 8px;
+  button {
+    flex: none;
+    width: clamp(22px, 1vw + 20px, 26px);
+    color: var(--color-rurikon-500);
+    border-radius: 50%;
+    cursor: pointer;
+    transition: color 0.2s ease, transform 0.15s ease;
+  }
+
+  button:hover {
+    color: var(--color-rurikon-700);
+    transform: scale(1.05);
+  }
+
+  button:active { transform: scale(0.95); }
+
+  music-player:not([data-playing]) .pause-icon,
+  music-player[data-playing] .play-icon {
+    display: none;
+  }
+
+  .time {
+    color: var(--color-rurikon-500);
+    font-family: var(--serif);
+    font-size: 1.1rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    transform: translateY(-0.0625em);
+  }
+
+  input {
+    appearance: none;
+    flex: 1;
+    min-width: 0;
+    height: 20px;
+    background: linear-gradient(
+      to right,
+      var(--color-rurikon-400) var(--progress, 0%),
+      color-mix(in srgb, var(--color-rurikon-200) 70%, transparent) var(--progress, 0%)
+    ) center / 100% 3px no-repeat;
+    cursor: pointer;
+  }
+
+  input::-webkit-slider-thumb {
+    appearance: none;
+    width: 12px;
+    height: 12px;
+    background: var(--color-rurikon-600);
+    border-radius: 50%;
+  }
+
+  input::-moz-range-thumb {
+    width: 12px;
+    height: 12px;
+    background: var(--color-rurikon-600);
+    border: 0;
+    border-radius: 50%;
   }
 </style>
