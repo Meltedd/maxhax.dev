@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css'
 import { Font } from 'astro:assets'
+import { ClientRouter } from 'astro:transitions'
 import Analytics from '@vercel/analytics/astro'
 
 interface Props {
@@ -23,7 +24,7 @@ const { pathname } = Astro.url
 ---
 
 <!doctype html>
-<html lang="en" class="overflow-x-hidden touch-manipulation">
+<html lang="en" class="overflow-x-hidden touch-manipulation" transition:animate="none">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -43,18 +44,39 @@ const { pathname } = Astro.url
     <link rel="icon" href="/favicon.ico" type="image/x-icon" sizes="256x256" />
     <link rel="icon" href="/icon.png" type="image/png" sizes="980x980" />
     <Font cssVariable="--serif" preload />
-    {/* Preload Inter on every page except the homepage */}
-    <Font cssVariable="--sans" preload={pathname !== '/'} />
+    <Font cssVariable="--sans" preload />
     <Font cssVariable="--mono" />
-    <script is:inline>
-      // Play the homepage intro on first open and reload, not when moving between pages
-      const { type } = performance.getEntriesByType('navigation')[0]
-      const skipIntro = () => document.documentElement.classList.add('skip-animations')
-      if (type === 'back_forward' || (type === 'navigate' && document.referrer.startsWith(location.origin + '/'))) {
-        skipIntro()
+    <ClientRouter fallback="swap" />
+    <script>
+      const pages = new Map<string, Promise<string | undefined>>()
+
+      const fetchPage = async (path: string): Promise<string | undefined> => {
+        try {
+          const response = await fetch(path)
+          if (response.ok) return await response.text()
+        } catch {}
+        pages.delete(path)
       }
-      // Skip the intro on pages restored from the back/forward cache
-      addEventListener('pageshow', (event) => event.persisted && skipIntro())
+
+      // Fetch every internal page linked from the current one
+      document.addEventListener('astro:page-load', () => {
+        for (const { origin, pathname } of document.querySelectorAll('a')) {
+          if (origin === location.origin && !pages.has(pathname)) pages.set(pathname, fetchPage(pathname))
+        }
+      })
+
+      // Open fetched pages from memory
+      document.addEventListener('astro:before-preparation', (event) => {
+        const load = event.loader
+        event.loader = async () => {
+          const html = await pages.get(event.to.pathname)
+          if (!html) return load()
+          event.newDocument = new DOMParser().parseFromString(html, 'text/html')
+        }
+      })
+
+      // Play the homepage intro on page load, not when moving between pages
+      document.addEventListener('astro:after-swap', () => document.documentElement.classList.add('skip-animations'))
     </script>
   </head>
   <body
@@ -93,6 +115,6 @@ const { pathname } = Astro.url
         </div>
       </main>
     </div>
-    <div hidden><Analytics /></div>
+    <Analytics />
   </body>
 </html>

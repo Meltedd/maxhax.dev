@@ -126,84 +126,91 @@ const SOCIALS: { href: string; label: string; d: string; evenOdd?: boolean }[] =
 
   const MIN_SUBMIT_TIME_MS = 3000
 
-  const form = document.querySelector<HTMLFormElement>('#contact-form')!
-  const email = form.querySelector<HTMLInputElement>('#email')!
-  const subject = form.querySelector<HTMLInputElement>('#subject')!
-  const phone = form.querySelector<HTMLInputElement>('#phone')!
-  const message = form.querySelector<HTMLTextAreaElement>('#message')!
-  const messageLength = form.querySelector('#message-length')!
-  const status = form.querySelector('#form-status')!
-  const send = form.querySelector<HTMLButtonElement>('#send')!
-  const sendLabel = form.querySelector('#send-label')!
-  const sendArrow = form.querySelector('#send-arrow')!
+  const init = () => {
+    const form = document.querySelector<HTMLFormElement>('#contact-form')
+    if (!form) return
 
-  const renderTime = Date.now()
-  let state: State = 'idle'
-  let resetTimeout: ReturnType<typeof setTimeout> | undefined
+    const email = form.querySelector<HTMLInputElement>('#email')!
+    const subject = form.querySelector<HTMLInputElement>('#subject')!
+    const phone = form.querySelector<HTMLInputElement>('#phone')!
+    const message = form.querySelector<HTMLTextAreaElement>('#message')!
+    const messageLength = form.querySelector('#message-length')!
+    const status = form.querySelector('#form-status')!
+    const send = form.querySelector<HTMLButtonElement>('#send')!
+    const sendLabel = form.querySelector('#send-label')!
+    const sendArrow = form.querySelector('#send-arrow')!
 
-  const refreshFields = () => {
-    messageLength.textContent = `${message.value.length} characters`
-    send.disabled = !email.value.trim() || !message.value.trim() || state === 'sending'
-  }
+    const renderTime = Date.now()
+    let state: State = 'idle'
+    let resetTimeout: ReturnType<typeof setTimeout> | undefined
 
-  const setState = (next: State, error = '') => {
-    clearTimeout(resetTimeout)
-    state = next
-
-    status.textContent = { idle: '', sending: 'sending...', success: 'sent', error }[state]
-    status.classList.toggle('text-rurikon-300', state !== 'error')
-    status.classList.toggle('text-red-500', state === 'error')
-    if (state === 'sending') status.role = 'status'
-    else if (state === 'error') status.role = 'alert'
-    else status.role = null
-
-    sendLabel.textContent = { idle: 'send', sending: 'sending', success: 'sent', error: 'send' }[state]
-    send.ariaLabel = {
-      idle: 'Send message',
-      sending: 'Sending message',
-      success: 'Message sent',
-      error: 'Send message',
-    }[state]
-    sendArrow.classList.toggle('group-hover:opacity-100', state === 'idle')
-    sendArrow.classList.toggle('group-hover:translate-x-0', state === 'idle')
-
-    refreshFields()
-  }
-
-  const setTemporaryState = (next: 'success' | 'error', duration: number, error?: string) => {
-    setState(next, error)
-    resetTimeout = setTimeout(() => setState('idle'), duration)
-  }
-
-  form.addEventListener('input', refreshFields)
-  // Sync with field values restored by the browser
-  window.addEventListener('pageshow', refreshFields)
-
-  form.addEventListener('submit', async (event) => {
-    event.preventDefault()
-
-    if (phone.value.trim()) return
-    if (Date.now() - renderTime < MIN_SUBMIT_TIME_MS) return
-    if (send.disabled) return
-
-    setState('sending')
-    const result = await actions
-      .sendContactEmail({
-        email: email.value,
-        subject: subject.value,
-        message: message.value,
-        phone: phone.value,
-      })
-      .then(({ data }) => data)
-      .catch(() => undefined)
-
-    if (result?.success) {
-      email.value = ''
-      subject.value = ''
-      message.value = ''
-      setTemporaryState('success', 3000)
-    } else {
-      setTemporaryState('error', 4000, result?.error ?? 'Failed to send message')
+    const refreshFields = () => {
+      messageLength.textContent = `${message.value.length} characters`
+      send.disabled = !email.value.trim() || !message.value.trim() || state === 'sending'
     }
-  })
+
+    const setState = (next: State, error = '') => {
+      clearTimeout(resetTimeout)
+      state = next
+
+      status.textContent = { idle: '', sending: 'sending...', success: 'sent', error }[state]
+      status.classList.toggle('text-rurikon-300', state !== 'error')
+      status.classList.toggle('text-red-500', state === 'error')
+      if (state === 'sending') status.role = 'status'
+      else if (state === 'error') status.role = 'alert'
+      else status.role = null
+
+      sendLabel.textContent = { idle: 'send', sending: 'sending', success: 'sent', error: 'send' }[state]
+      send.ariaLabel = {
+        idle: 'Send message',
+        sending: 'Sending message',
+        success: 'Message sent',
+        error: 'Send message',
+      }[state]
+      sendArrow.classList.toggle('group-hover:opacity-100', state === 'idle')
+      sendArrow.classList.toggle('group-hover:translate-x-0', state === 'idle')
+
+      refreshFields()
+    }
+
+    const setTemporaryState = (next: 'success' | 'error', duration: number, error?: string) => {
+      setState(next, error)
+      resetTimeout = setTimeout(() => setState('idle'), duration)
+    }
+
+    form.addEventListener('input', refreshFields)
+    // Sync with field values restored by the browser
+    window.addEventListener('pageshow', refreshFields, { once: true })
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault()
+
+      if (phone.value.trim()) return
+      if (Date.now() - renderTime < MIN_SUBMIT_TIME_MS) return
+      if (send.disabled) return
+
+      setState('sending')
+      const result = await actions
+        .sendContactEmail({
+          email: email.value,
+          subject: subject.value,
+          message: message.value,
+          phone: phone.value,
+        })
+        .then(({ data }) => data)
+        .catch(() => undefined)
+
+      if (result?.success) {
+        email.value = ''
+        subject.value = ''
+        message.value = ''
+        setTemporaryState('success', 3000)
+      } else {
+        setTemporaryState('error', 4000, result?.error ?? 'Failed to send message')
+      }
+    })
+  }
+
+  init()
+  document.addEventListener('astro:after-swap', init)
 </script>

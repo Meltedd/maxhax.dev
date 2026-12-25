@@ -7,7 +7,7 @@ import tailwindcss from '@tailwindcss/vite'
 export default defineConfig({
   site: 'https://maxhax.dev',
   trailingSlash: 'never',
-  prefetch: { prefetchAll: true, defaultStrategy: 'viewport' },
+  prefetch: false,
   adapter: vercel(),
   integrations: [mdx()],
   vite: { plugins: [tailwindcss()] },
