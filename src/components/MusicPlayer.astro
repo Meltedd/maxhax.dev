@@ -108,15 +108,12 @@ const { src, title, duration } = Astro.props
     color: var(--color-rurikon-500);
     border-radius: 50%;
     cursor: pointer;
-    transition: color 0.2s ease, transform 0.15s ease;
+    transition: color 0.2s ease;
   }
 
   button:hover {
     color: var(--color-rurikon-700);
-    transform: scale(1.05);
   }
-
-  button:active { transform: scale(0.95); }
 
   music-player:not([data-playing]) .pause-icon,
   music-player[data-playing] .play-icon {
@@ -155,6 +152,8 @@ const { src, title, duration } = Astro.props
     background: var(--color-rurikon-600) padding-box;
     border: 16px solid transparent;
     border-radius: 50%;
+    /* Remove the iOS default shadow */
+    box-shadow: none;
   }
 
   input::-moz-range-thumb {
