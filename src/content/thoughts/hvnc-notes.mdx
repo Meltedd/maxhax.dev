@@ -6,7 +6,7 @@ description: 'HVNC implementation notes'
 
 # Notes on Hidden Desktop
 
-I rewrote [TinyNuke's](https://github.com/rossja/TinyNuke) HVNC module as a standalone client-server and figured I'd write up some notes on how it works, broadly.
+I rewrote [TinyNuke's](https://github.com/rossja/TinyNuke) HVNC module as a standalone client-server and figured I'd write up some notes on how it works, broadly. HVNC (hidden VNC) is a way to control a computer remotely through a second desktop that never appears on the user's screen.
 
 Windows supports multiple desktop objects per session, and the visible desktop is just one of them. You can create another desktop, switch a thread to it, and start processes there. Those processes still create normal windows and receive normal window messages, but they are attached to a desktop the user is not viewing:
 
@@ -34,7 +34,7 @@ Both threads connect back to the same server port, but as separate TCP connectio
 
 ## Screen Capture
 
-`BitBlt(){:cpp}` from the desktop DC captures the desktop as Windows has drawn it, with windows layered on top of each other. The client avoids relying on that single image by walking the window stack and rendering each visible window into the frame:
+Windows draws the desktop that's on screen, so to capture the hidden one, the client walks the window stack and renders each visible window into the frame:
 
 ```cpp
 HWND hWnd = GetTopWindow(NULL);
@@ -110,9 +110,9 @@ lParam = MAKELPARAM(clientPoint.x, clientPoint.y);
 PostMessageA(hWnd, msg, wParam, lParam);
 ```
 
-Since child lookup uses coordinates relative to the window being checked, the code keeps `screenPoint` unchanged as it walks down the child window tree, derives a fresh `clientPoint` at each level, and rebuilds `lParam` for the window that will receive the message.
+The mouse position has to be converted again for each child window, since every window has its own coordinates. The client then sends the message with the last `clientPoint` in `lParam`.
 
-Dragging and resizing still use the normal input path, with `WM_NCHITTEST` returning the window frame area under the cursor. During a title bar drag, the client updates the window position with `MoveWindow(){:cpp}`:
+Both dragging and resizing are handled separately. The client sends `WM_NCHITTEST` to find out which part of the window is under the cursor, then moves or resizes it with `MoveWindow(){:cpp}`. Here's how it handles a title bar drag:
 
 ```cpp
 LRESULT hitTest = SendMessageA(hWnd, WM_NCHITTEST, NULL, lParam);
@@ -143,4 +143,4 @@ si.lpDesktop = "HiddenDesktop";
 CreateProcess(NULL, cmd, NULL, NULL, FALSE, 0, NULL, NULL, &si, &pi);
 ```
 
-For more details, the source: [github.com/Meltedd/HVNC](https://github.com/Meltedd/HVNC)
+For more details, see: [github.com/Meltedd/HVNC](https://github.com/Meltedd/HVNC)

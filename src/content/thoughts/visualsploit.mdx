@@ -8,9 +8,9 @@ description: 'Visual Studio project file remote code execution'
 
 After reading about the [2021 North Korean campaign against security researchers](https://visualstudiomagazine.com/articles/2021/02/01/dprk-attack.aspx), I wanted to see how far you could take Visual Studio project files as an attack vector. Turns out, pretty far.
 
-Visual Studio project files function as executable MSBuild scripts that run code immediately upon load. The `.csproj` and `.vbproj` format defines build instructions as XML, and since custom tasks during compilation are common, the schema has to permit executable code mixed in with routine project configuration. MSBuild evaluates all of it when the project opens.
+Visual Studio project files function as executable MSBuild scripts that can run code immediately upon load. The `.csproj` and `.vbproj` format defines build instructions as XML, and since custom tasks during compilation are common, the schema has to permit executable code mixed in with routine project configuration. MSBuild evaluates all of it when the project opens.
 
-When a user clones a repository and opens the solution, Visual Studio loads every project file and MSBuild parses them. If a malicious target exists in the XML, it executes before any source code is reviewed.
+When a user clones a repository and opens the solution, Visual Studio loads every project file and MSBuild parses them. A malicious target can run at that point, before any source code is reviewed.
 
 ## Target Execution
 
@@ -40,7 +40,7 @@ Setting `<Project InitialTargets="Build">{:xml}` makes MSBuild evaluate the Buil
 
 ## Injection Mechanics
 
-Since project files are XML, you inject by inserting valid MSBuild syntax into an existing project. Standard projects end with an Import statement followed by the closing Project tag:
+Since project files are XML, you inject by inserting valid MSBuild syntax into an existing project. Older .NET Framework projects end with an Import statement followed by the closing Project tag:
 ```xml
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
@@ -67,11 +67,11 @@ Multiple Exec tasks run in sequence:
 </Target>
 ```
 
-Download, execute, schedule, persist. Each command completes before the next runs. If any command fails, MSBuild logs it but continues processing, so the user might see build warnings while the payload has already executed.
+Download, execute, schedule, persist. Each command completes before the next runs...
 
 ## Supply Chain Propagation
 
-Project files live in version control alongside source code, so a poisoned one impacts everyone who clones the repository. Poisoning a project file only requires commit access, a much lower bar than compromising a published package.
+Project files live in version control alongside source code, so a poisoned one impacts everyone who clones the repository and opens it. Poisoning a project file only requires commit access.
 
 <BlockSideTitle title="Compromising a single software provider or repository reaches every downstream developer and organization that depends on it.">
 <div class="framed">![Supply Chain Attack Diagram](../../assets/supply-chain-attack.png)</div>
@@ -79,12 +79,12 @@ Project files live in version control alongside source code, so a poisoned one i
 
 Repositories with tutorial or sample code are ideal for this since developers clone them specifically to run the code. One poisoned file in a popular tutorial repository executes on thousands of machines.
 
-The North Korean campaign mentioned earlier used this exact approach, sharing Visual Studio projects with legitimate exploit code where the project files themselves contained malicious targets.
+The North Korean campaign mentioned earlier did something similar, sending researchers Visual Studio projects with a malicious DLL that ran through build events.
 
 ## Detection
 
-MSBuild is a signed Microsoft binary and a cataloged LOLBin ([T1127.001](https://attack.mitre.org/techniques/T1127/001/)), so commands spawned through project files bypass most application control and EDR.
+MSBuild is a signed Microsoft binary and a cataloged LOLBin ([T1127.001](https://attack.mitre.org/techniques/T1127/001/)), so application control rules that trust Microsoft binaries will usually let it run.
 
-Visual Studio 2022 added trust settings that prevent automatic target evaluation on untrusted content. EDR rules that flag MSBuild spawning shells or making network connections can catch execution after the fact. On the prevention side, reviewing project files before opening them or enforcing this through pre-commit and server-side hooks is the most practical approach.
+Visual Studio 2022 added trust settings that warn you before opening untrusted content. By default they only cover files with the [Mark of the Web](https://en.wikipedia.org/wiki/Mark_of_the_Web), which cloned repositories don't have. EDR rules that flag MSBuild spawning shells or making network connections can catch execution after the fact. On the prevention side, reviewing project files before opening them or enforcing this through pre-commit and server-side hooks is the most practical approach.
 
-Source code at: [github.com/Meltedd/VisualSploit](https://github.com/Meltedd/VisualSploit)
+> The `Exec` commands here are just the simplest way to show how the attack works. My project, [VisualSploit](https://github.com/Meltedd/VisualSploit), demonstrates the same attack with an inline task, which is C# code inside the project file that MSBuild compiles and runs itself. This allows it to run shellcode directly without launching PowerShell.

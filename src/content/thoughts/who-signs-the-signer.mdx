@@ -6,30 +6,30 @@ description: 'A commentary on the limits of verification'
 
 # Who Signs the Signer?
 
-The certificate chain naturally has to end somewhere - keep asking who signed what, and you end up at a root that signed itself. Most assumptions in security do, too.
+If you keep asking who signed a certificate, you eventually end up at one that signed itself. At that point, there's nobody left to ask, and you just have to trust it.
 
 ## Who?
 
-Encryption is only useful if you know who you are encrypting to. Without some form of authentication, a [man-in-the-middle](https://en.wikipedia.org/wiki/Man-in-the-middle_attack) can sit between two sides, negotiate separate encrypted connections with each one, and forward traffic between them.
+Say you connect to your bank over an encrypted connection. Nobody can read the traffic along the way, but that doesn't mean it's your bank on the other end. A [man-in-the-middle](https://en.wikipedia.org/wiki/Man-in-the-middle_attack) could set up one encrypted connection with you and another with the bank, then read everything as it passes through.
 
-[Certificates](https://en.wikipedia.org/wiki/X.509) handle that authentication by binding a [public key](https://en.wikipedia.org/wiki/Public-key_cryptography) to a domain name, and carrying a signature from a [Certificate Authority](https://en.wikipedia.org/wiki/Certificate_authority) your browser already trusts.
+[Certificates](https://en.wikipedia.org/wiki/X.509) solve this by tying a [public key](https://en.wikipedia.org/wiki/Public-key_cryptography) to a domain name, with a signature from a [Certificate Authority](https://en.wikipedia.org/wiki/Certificate_authority) (CA) to vouch for it.
 
-Follow the signatures upward, and the same question eventually comes back:
+So, who vouches for the CA? Usually another CA, and the chain keeps going until it reaches a root:
 
-<BlockSideTitle title="Certificate chains delegate authority from root CAs through intermediaries to end-entity certificates.">
+<BlockSideTitle title="A website's certificate chains through an intermediate CA to a self-signed root.">
 <div class="framed">![Certificate Chain](../../assets/certificate-chain.png)</div>
 </BlockSideTitle>
 
-Each signature points to another certificate until the chain reaches a root, and from there the decision comes from the root store shipped by the operating system or browser vendor.
+The root is the one that signed itself. It's only trusted because it's on a list that ships with your browser or operating system, called a root store.
 
 ## What?
 
-In 2011, [DigiNotar](https://en.wikipedia.org/wiki/DigiNotar), a Dutch CA trusted by major browsers, was compromised. A fraudulent `*.google.com` certificate was used in attempted MITM attacks against users in Iran. Chrome caught that certificate, but DigiNotar later confirmed more than 200 fraudulent certificates across more than 20 domains (oops), and browser vendors subsequently removed it from their trusted roots.
+In 2011, [DigiNotar](https://en.wikipedia.org/wiki/DigiNotar), a Dutch CA trusted by major browsers, was hacked, and a fake `*.google.com` certificate was used to spy on users in Iran. Chrome caught that one, but more than 500 fake certificates turned up in the end (oops), and browsers stopped trusting DigiNotar altogether.
 
-After DigiNotar, [Certificate Transparency](https://certificate.transparency.dev/) made certificate issuance easier to watch. It's important to note that public logs do not prevent a CA from issuing the wrong certificate, but they at least make it harder for that certificate to stay hidden.
+Most browsers now require certificates to be recorded in public logs, through a system called [Certificate Transparency](https://certificate.transparency.dev/), so a fake one is much easier to spot.
 
-If an organization installs its own root certificate on employee machines, an inspection proxy can issue certificates for the sites it intercepts and sit between the browser and the real server. To the browser, those certificates chain back to a trusted root, which interestingly could have nothing to do with the website you trusted.
+On a work laptop, the root store often includes a certificate from your employer. That lets a proxy create a certificate for any site you visit and read the traffic, and the browser accepts it because it chains back to a root on its list, the same way your bank's certificate does.
 
 ## Why?
 
-Every system has a version of the self-signed root, some assumption at the foundation that everything else is built on. The certificate chain makes it literal, and most of [vulnerability research](https://www.schneier.com/blog/archives/2008/05/the_ethics_of_v.html) is finding the ones that aren't.
+A certificate chain moves the trust from millions of websites to a hundred or so roots, which is few enough that people can keep an eye on them and act quickly when one is compromised. The public logs are central to that, and I think of [vulnerability research](https://www.schneier.com/blog/archives/2008/05/the_ethics_of_v.html) as the same kind of work, since the code everyone relies on needs people checking it too.

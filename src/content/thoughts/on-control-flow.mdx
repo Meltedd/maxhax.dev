@@ -10,9 +10,9 @@ description: 'How a buffer overflow can hijack a program, and the defenses again
 >
 >  — Friedrich Nietzsche
 
-The quote is a little grand for a C struct, but bear with me here. In C source, `obj->handler(obj->buffer)` shows which field supplies the function pointer, but not what address sits in that field once the line runs. If a write into `buffer` continues into `handler`, the next call uses the overwritten pointer just as readily as the original one.
+The quote is a little grand for a C struct, but if you bear with me, it'll make sense. In C source, `obj->handler(obj->buffer)` shows which field supplies the function pointer, but not what address sits in that field once the line runs. If a write into `buffer` continues into `handler`, the next call uses the overwritten pointer just as readily as the original one.
 
-Why does this matter? The field after the buffer is the function pointer the program calls next. In a small example, it looks like this:
+Here's a small example:
 ```c
 struct Object {
     char buffer[64];
@@ -47,15 +47,13 @@ After overflow:
 ```
 </BlockSideTitle>
 
-At that point, the program has not broken its own rules so much as followed a rule that was too loose. An address was loaded, and execution continued from there...
+When the program calls `handler`, the processor loads that address and starts executing the bytes that `strcpy(){:c}` copied in as text.
 
 ## Convention
 
-Older exploits could be as simple as the above diagram suggests because the processor would execute from anywhere, including the stack and heap where the input ended up. Data Execution Prevention ([DEP](https://en.wikipedia.org/wiki/Executable-space_protection)) withdraws that permission from data memory, so an overflow can overwrite `handler` and aim it back at the buffer and still accomplish nothing, since the processor faults the instant it tries to execute the bytes waiting there.
+Older exploits could be as simple as the above diagram suggests because the processor would execute from anywhere, including the stack and heap where the input ended up. Data Execution Prevention ([DEP](https://en.wikipedia.org/wiki/Executable-space_protection)) turns off execution for that memory. Pointing `handler` back at the buffer now causes a fault instead of running the input.
 
-Even after DEP keeps code from running on the stack, ordinary returns still read their next address from that same stack. If an attacker can overwrite saved return addresses, each `ret{:asm}` can be made to continue at a chosen sequence of existing instructions. Return-oriented programming, or [ROP](https://en.wikipedia.org/wiki/Return-oriented_programming), strings these sequences together by choosing ones that themselves end in a `ret{:asm}`, so that finishing one sequence pops the next address off the stack and the chain advances on its own.
-
-In summary, DEP still prevents the stack from *becoming* code, whereas ROP uses the stack to choose existing code instead, producing behavior from the order of the returns rather than from new instructions.
+Even after DEP keeps code from running on the stack, ordinary returns still read their next address from that same stack. If an attacker can overwrite saved return addresses, each `ret{:asm}` can be made to continue at a chosen sequence of existing instructions. Return-oriented programming, or [ROP](https://en.wikipedia.org/wiki/Return-oriented_programming), strings these sequences together by choosing ones that themselves end in a `ret{:asm}`, so that finishing one sequence pops the next address off the stack and the chain advances on its own. The attacker also needs to know where those instructions are in memory, which is why operating systems randomize the layout with [ASLR](https://en.wikipedia.org/wiki/Address_space_layout_randomization).
 
 ## Constraint
 
@@ -72,12 +70,12 @@ ret  [overwritten addr]   -> code fragment
 ```
 </BlockSideTitle>
 
-The possible targets for each indirect call are fixed at compile time, so the compiler emits a [CFI](https://en.wikipedia.org/wiki/Control-flow_integrity) (Control Flow Integrity) check that the actual one is among them before the call proceeds. An overflow that redirects `handler` into executable code is stopped at that check all the same.
+The possible targets for each indirect call are fixed at compile time, so the compiler adds a [CFI](https://en.wikipedia.org/wiki/Control-flow_integrity) (Control Flow Integrity) check that `handler` points to one of them before the call goes through. An overflow can then only redirect `handler` to another function on that list.
 
 Newer processors add Intel's [CET](https://en.wikipedia.org/wiki/Control-flow_enforcement_technology) (Control Flow Enforcement Technology), and on each `call{:asm}` it saves a second copy of the return address on a separate, protected stack. A `ret{:asm}` is then checked against that copy before it runs, and a rewritten one fails to match, ending most of ROP. It also adds a coarser check for indirect branches, letting them reach only the entry points the compiler marked.
 
 ## Conclusion
 
-In a ROP chain, the addresses point to existing code, and the attacker chooses their order to produce the exploit. The one fact here, that the address is real, decides essentially nothing... I guess Nietzsche was right!
+On its own, an overwritten address is no different from the original one. Whether it's a normal function call or an exploit depends on how it got there... I guess Nietzsche was right!
 
-I'm happy to take on *some* of the burden of memory safety through explicit memory management, with safeguards such as runtime bounds checks, integer overflow checks, etc. After working through these failure modes, I've become more interested in [Zig](https://ziglang.org/)'s approach to memory safety (and you should be, too!).
+I'm happy to take on *some* of the burden of memory safety through explicit memory management, with safeguards such as runtime bounds checks (which would have caught the overflow above), integer overflow checks, etc. After working through these failure modes, I've become more interested in [Zig](https://ziglang.org/)'s approach to memory safety (and you should be, too!).
