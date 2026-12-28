@@ -87,4 +87,8 @@ MSBuild is a signed Microsoft binary and a cataloged LOLBin ([T1127.001](https:/
 
 Visual Studio 2022 added trust settings that warn you before opening untrusted content. By default they only cover files with the [Mark of the Web](https://en.wikipedia.org/wiki/Mark_of_the_Web), which cloned repositories don't have. EDR rules that flag MSBuild spawning shells or making network connections can catch execution after the fact. On the prevention side, reviewing project files before opening them or enforcing this through pre-commit and server-side hooks is the most practical approach.
 
-> The `Exec` commands here are just the simplest way to show how the attack works. My project, [VisualSploit](https://github.com/Meltedd/VisualSploit), demonstrates the same attack with an inline task, which is C# code inside the project file that MSBuild compiles and runs itself. This allows it to run shellcode directly without launching PowerShell.
+## VisualSploit
+
+VisualSploit is the culmination of my research on Visual Studio project files as an attack vector. It embeds shellcode in a project file, and MSBuild executes it when the project is opened or built. The shellcode runs inside the build process itself, without launching PowerShell.
+
+Source code: [github.com/Meltedd/VisualSploit](https://github.com/Meltedd/VisualSploit)
