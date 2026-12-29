@@ -23,36 +23,36 @@ const SOCIALS: { href: string; label: string; d: string; evenOdd?: boolean }[] =
 
 <Layout>
   <div class="mb-[clamp(1.5rem,3vw,2.5rem)]">
-    <h1 class="text-page-title font-bold text-rurikon-700 page-title-gap tracking-tight eb-garamond-italic">
+    <h1 class="text-page-title font-bold text-ink-700 page-title-gap tracking-tight eb-garamond-italic">
       Get in touch
     </h1>
-    <p class="text-section-lede text-rurikon-400 eb-garamond-italic">If you want to connect, I'm easy to reach :)</p>
+    <p class="text-section-lede text-ink-400 eb-garamond-italic">If you want to connect, I'm easy to reach :)</p>
   </div>
 
-  <form id="contact-form" class="flex flex-col border border-rurikon-border rounded bg-rurikon-50/30 w-full max-w-lg">
-    <div class="border-b border-rurikon-border">
+  <form id="contact-form" class="flex flex-col border border-ink-border rounded bg-ink-50/30 w-full max-w-lg">
+    <div class="border-b border-ink-border">
       <div class="px-[clamp(0.75rem,2vw,1rem)] py-[clamp(0.375rem,1vw,0.5rem)] flex items-center gap-[clamp(0.5rem,1.5vw,0.75rem)]">
         <label for="email" class="sr-only">Your email:</label>
         <input
           id="email"
           type="email"
-          class="flex-1 min-w-0 text-[clamp(0.95rem,1.5vw,1rem)] text-rurikon-600 font-serif bg-transparent border-none outline-none placeholder:italic"
+          class="flex-1 min-w-0 text-[clamp(0.95rem,1.5vw,1rem)] text-ink-600 font-serif bg-transparent border-none outline-none placeholder:italic"
           placeholder="Your email"
           name="email"
           autocomplete="email"
           required
         />
-        <nav aria-label="Social links" class="flex items-center gap-[clamp(0.5rem,1.5vw,0.75rem)] text-rurikon-300 text-[clamp(0.85rem,1.5vw,0.96rem)] shrink-0">
+        <nav aria-label="Social links" class="flex items-center gap-[clamp(0.5rem,1.5vw,0.75rem)] text-ink-300 text-[clamp(0.85rem,1.5vw,0.96rem)] shrink-0">
           {SOCIALS.map(({ href, label, d, evenOdd }, i) => (
             <>
-              {i > 0 && <span class="hidden md:inline text-rurikon-200">·</span>}
+              {i > 0 && <span class="hidden md:inline text-ink-200">·</span>}
               <a
                 href={href}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={label}
                 draggable="false"
-                class="inline-flex items-center gap-[clamp(0.25rem,1vw,0.5rem)] underline decoration-1 underline-offset-[0.25em] eb-garamond-italic hover:text-rurikon-700"
+                class="inline-flex items-center gap-[clamp(0.25rem,1vw,0.5rem)] underline decoration-1 underline-offset-[0.25em] eb-garamond-italic hover:text-ink-700"
               >
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="h-[0.9em] w-[0.9em]">
                   <path d={d} fill-rule={evenOdd ? 'evenodd' : undefined} clip-rule={evenOdd ? 'evenodd' : undefined} />
@@ -64,19 +64,19 @@ const SOCIALS: { href: string; label: string; d: string; evenOdd?: boolean }[] =
         </nav>
       </div>
 
-      <div class="px-[clamp(0.75rem,2vw,1rem)] py-[clamp(0.375rem,1vw,0.5rem)] flex items-center gap-[clamp(0.5rem,1.5vw,0.75rem)] border-t border-rurikon-border/50">
+      <div class="px-[clamp(0.75rem,2vw,1rem)] py-[clamp(0.375rem,1vw,0.5rem)] flex items-center gap-[clamp(0.5rem,1.5vw,0.75rem)] border-t border-ink-border/50">
         <label for="subject" class="sr-only">Subject:</label>
         <input
           id="subject"
           type="text"
-          class="flex-1 min-w-0 text-[clamp(0.95rem,1.5vw,1rem)] text-rurikon-600 font-serif bg-transparent border-none outline-none placeholder:italic"
+          class="flex-1 min-w-0 text-[clamp(0.95rem,1.5vw,1rem)] text-ink-600 font-serif bg-transparent border-none outline-none placeholder:italic"
           placeholder="Subject (optional)"
           name="subject"
           autocomplete="off"
           maxlength={200}
         />
         <div class="flex items-center gap-[clamp(0.5rem,1.5vw,0.75rem)] shrink-0">
-          <span id="form-status" class="text-[clamp(0.85rem,1.5vw,1rem)] text-rurikon-300 font-serif italic" aria-live="polite"></span>
+          <span id="form-status" class="text-[clamp(0.85rem,1.5vw,1rem)] text-ink-300 font-serif italic" aria-live="polite"></span>
         </div>
       </div>
     </div>
@@ -90,21 +90,21 @@ const SOCIALS: { href: string; label: string; d: string; evenOdd?: boolean }[] =
     <textarea
       id="message"
       placeholder="Type here…"
-      class="resize-none bg-transparent border-none outline-none rounded min-h-[clamp(160px,22vw,300px)] px-[clamp(0.75rem,2vw,1rem)] py-[clamp(0.5rem,1.5vw,0.75rem)] text-[clamp(0.95rem,1.7vw,1rem)] text-rurikon-600 font-serif leading-normal placeholder:text-rurikon-300 placeholder:italic cursor-text caret-rurikon-600 overflow-y-auto transition-all duration-300 ease-out"
+      class="resize-none bg-transparent border-none outline-none rounded min-h-[clamp(160px,22vw,300px)] px-[clamp(0.75rem,2vw,1rem)] py-[clamp(0.5rem,1.5vw,0.75rem)] text-[clamp(0.95rem,1.7vw,1rem)] text-ink-600 font-serif leading-normal placeholder:text-ink-300 placeholder:italic cursor-text caret-ink-600 overflow-y-auto transition-all duration-300 ease-out"
       name="message"
       autocomplete="off"
       maxlength={5000}
       aria-describedby="message-length"
     ></textarea>
 
-    <div class="px-[clamp(0.75rem,2vw,1rem)] py-[clamp(0.25rem,0.8vw,0.375rem)] flex items-center justify-between border-t border-rurikon-border gap-[clamp(0.5rem,1.5vw,0.75rem)]">
-      <div id="message-length" class="text-[clamp(0.85rem,1.5vw,1rem)] text-rurikon-300 font-serif italic">0 characters</div>
+    <div class="px-[clamp(0.75rem,2vw,1rem)] py-[clamp(0.25rem,0.8vw,0.375rem)] flex items-center justify-between border-t border-ink-border gap-[clamp(0.5rem,1.5vw,0.75rem)]">
+      <div id="message-length" class="text-[clamp(0.85rem,1.5vw,1rem)] text-ink-300 font-serif italic">0 characters</div>
 
       <button
         id="send"
         type="submit"
         disabled
-        class="group text-[clamp(0.9rem,1.6vw,1rem)] text-rurikon-600 hover:text-link-hover font-serif eb-garamond-italic transition-all duration-300 disabled:opacity-30 disabled:cursor-not-allowed inline-flex items-center gap-[clamp(0.2rem,0.8vw,0.25rem)]"
+        class="group text-[clamp(0.9rem,1.6vw,1rem)] text-ink-600 hover:text-link-hover font-serif eb-garamond-italic transition-all duration-300 disabled:opacity-30 disabled:cursor-not-allowed inline-flex items-center gap-[clamp(0.2rem,0.8vw,0.25rem)]"
         aria-label="Send message"
       >
         <span class="inline-flex items-center transition-all duration-300 ease-out opacity-90" aria-hidden="true">
@@ -154,7 +154,7 @@ const SOCIALS: { href: string; label: string; d: string; evenOdd?: boolean }[] =
       state = next
 
       status.textContent = { idle: '', sending: 'sending...', success: 'sent', error }[state]
-      status.classList.toggle('text-rurikon-300', state !== 'error')
+      status.classList.toggle('text-ink-300', state !== 'error')
       status.classList.toggle('text-red-500', state === 'error')
       if (state === 'sending') status.role = 'status'
       else if (state === 'error') status.role = 'alert'

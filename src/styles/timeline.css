@@ -33,7 +33,7 @@
   font-size: var(--timeline-year-size);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  color: var(--color-rurikon-400);
+  color: var(--color-ink-400);
   letter-spacing: 0.15em;
   font-family: var(--sans), -apple-system, ui-sans-serif, system-ui,
     sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
@@ -98,7 +98,7 @@
   font-size: 0.8rem;
   font-weight: 500;
   line-height: var(--binary-line-pitch);
-  color: var(--color-rurikon-400);
+  color: var(--color-ink-400);
   opacity: 0.35;
 }
 
@@ -168,7 +168,7 @@
 
 .entry-connector polyline {
   fill: none;
-  stroke: var(--color-rurikon-400);
+  stroke: var(--color-ink-400);
   stroke-width: 1;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -188,7 +188,7 @@
   display: block;
   font-size: var(--timeline-month-size);
   font-weight: 600;
-  color: var(--color-rurikon-300);
+  color: var(--color-ink-300);
   text-transform: uppercase;
   letter-spacing: 0.12em;
   margin-bottom: var(--timeline-month-gap);
@@ -198,19 +198,19 @@
 }
 
 .timeline-entry:hover .entry-month {
-  color: var(--color-rurikon-400);
+  color: var(--color-ink-400);
 }
 
 .entry-content p {
   font-family: var(--serif), Baskerville, Georgia, Cambria, 'Times New Roman', Times, serif;
   font-size: var(--timeline-entry-size);
-  color: var(--color-rurikon-600);
+  color: var(--color-ink-600);
   line-height: 1.7;
   transition: color 0.5s cubic-bezier(0.19, 1.0, 0.22, 1.0);
 }
 
 .timeline-entry:hover .entry-content p {
-  color: var(--color-rurikon-700);
+  color: var(--color-ink-700);
 }
 
 @media (max-width: 768px) {

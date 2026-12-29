@@ -23,18 +23,18 @@
 }
 
 @theme {
-  --color-rurikon-50: #ebeceb;
-  --color-rurikon-100: #d8d9d6;
-  --color-rurikon-200: #b3b5b0;
-  --color-rurikon-300: #958a82;
-  --color-rurikon-400: #756962;
-  --color-rurikon-500: #554d46;
-  --color-rurikon-600: #45403a;
-  --color-rurikon-700: #35302a;
-  --color-rurikon-800: #2b2622;
-  --color-rurikon-900: #1e1b17;
-  --color-rurikon-950: #12100d;
-  --color-rurikon-border: #d8d9d6b3;
+  --color-ink-50: #ebeceb;
+  --color-ink-100: #d8d9d6;
+  --color-ink-200: #b3b5b0;
+  --color-ink-300: #958a82;
+  --color-ink-400: #756962;
+  --color-ink-500: #554d46;
+  --color-ink-600: #45403a;
+  --color-ink-700: #35302a;
+  --color-ink-800: #2b2622;
+  --color-ink-900: #1e1b17;
+  --color-ink-950: #12100d;
+  --color-ink-border: #d8d9d6b3;
 
   --color-link-hover: #b85252;
   --color-selection-bg: #95a5ac40;
