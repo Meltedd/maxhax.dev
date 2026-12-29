@@ -40,7 +40,6 @@
 
 .stagger-timeline-entry {
   animation: timelineBlurIn 0.5s ease-out backwards;
-  will-change: filter, opacity;
 }
 
 .skip-animations .stagger-title,

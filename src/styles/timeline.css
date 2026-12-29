@@ -6,7 +6,6 @@
   flex-direction: column;
   align-items: center;
   clip-path: inset(0 -3rem 0 -3rem);
-  --timeline-axis: 50%;
   --timeline-gap: 3rem;
   --branch-length: 1.75rem;
   --binary-line-pitch: 1.27rem;
@@ -14,13 +13,15 @@
   --timeline-month-size: clamp(0.71rem, 0.55vw + 0.55rem, 0.83rem);
   --timeline-month-gap: 0.37rem;
   --timeline-entry-size: clamp(0.82rem, 0.66vw + 0.66rem, 1.03rem);
-  --timeline-entry-copy-gap: 0.8rem;
   --timeline-connector-top: 2.5rem;
+  --timeline-entry-gap: 2.5rem;
+  --timeline-end: 4rem;
+  --timeline-year-gap: 1rem;
 }
 
 .timeline {
   position: relative;
-  padding: 0 0 4rem;
+  padding: 0 0 var(--timeline-end);
   isolation: isolate;
   width: 100%;
 }
@@ -36,16 +37,12 @@
   letter-spacing: 0.15em;
   font-family: var(--sans), -apple-system, ui-sans-serif, system-ui,
     sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
-  text-transform: uppercase;
-  margin-bottom: 1rem;
+  margin-bottom: var(--timeline-year-gap);
   padding: 0.25rem 0.5rem;
   background: var(--background);
   border-radius: 4px;
   z-index: 10;
   pointer-events: none;
-  align-self: flex-start;
-  margin-left: var(--timeline-axis);
-  transform: translateX(-50%);
 }
 
 .year-odometer {
@@ -59,93 +56,83 @@
   display: flex;
   flex-direction: column;
   width: 100%;
-  transform: translateY(calc(var(--year-progress, 0) * -1em));
 }
 
 .odometer-digit {
-  display: block;
-  width: 100%;
-  text-align: left;
   height: 1em;
-  line-height: 1;
   flex-shrink: 0;
 }
 
+/* Extends past the first and last entries, where digits fade in and out */
 .binary-rail {
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: var(--binary-rail-content-height, 100%);
-  overflow: hidden;
+  inset: calc(-1 * var(--timeline-year-gap)) 0
+    calc(var(--timeline-end) + var(--timeline-entry-gap) - var(--timeline-year-gap));
+  padding-block: var(--timeline-year-gap);
+  container-type: size;
   overflow: clip;
-  z-index: 0;
+  /* Keep the browser from scrolling the page to follow the digits */
+  overflow-anchor: none;
   pointer-events: none;
+  --fade: calc(var(--timeline-year-gap) + 0.3rem);
+}
+
+.binary-rail::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    var(--background),
+    transparent var(--fade) calc(100% - var(--fade)),
+    var(--background)
+  );
 }
 
 .binary-line {
-  position: absolute;
-  left: var(--timeline-axis);
-  top: 0;
-  transform: translateX(-50%) translateY(var(--parallax-y, 0px));
+  width: fit-content;
+  margin-inline: auto;
+  /* Start on the first digit and end on the last */
+  translate: 0 calc(var(--scroll-progress, 0) * (100cqh - 100%));
+  will-change: translate;
   font-family: var(--mono);
   font-size: 0.8rem;
+  font-weight: 500;
   line-height: var(--binary-line-pitch);
   color: var(--color-rurikon-400);
-  font-weight: 500;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  z-index: 0;
-  pointer-events: none;
   opacity: 0.35;
-  will-change: transform;
 }
 
 .binary-digit {
   display: block;
   height: var(--binary-line-pitch);
-  line-height: var(--binary-line-pitch);
-  flex-shrink: 0;
+}
+
+.timeline-fade-top,
+.timeline-fade-bottom {
+  position: sticky;
+  margin-left: -3rem;
+  width: calc(100% + 6rem);
+  height: 14rem;
+  background: linear-gradient(var(--fade-direction),
+    var(--background) 15%,
+    color-mix(in srgb, var(--background) 90%, transparent) 25%,
+    color-mix(in srgb, var(--background) 60%, transparent) 35%,
+    color-mix(in srgb, var(--background) 20%, transparent) 45%,
+    transparent 55%);
+  pointer-events: none;
+  z-index: 9;
 }
 
 .timeline-fade-top {
-  position: sticky;
+  --fade-direction: to bottom;
   top: 0;
-  left: 0;
-  margin-top: -6rem;
-  margin-left: -3rem;
-  width: calc(100% + 6rem);
-  height: 14rem;
-  margin-bottom: -8rem;
-  background: linear-gradient(to bottom,
-    var(--background) 0%, var(--background) 15%,
-    color-mix(in srgb, var(--background) 90%, transparent) 25%,
-    color-mix(in srgb, var(--background) 60%, transparent) 35%,
-    color-mix(in srgb, var(--background) 20%, transparent) 45%,
-    transparent 55%);
-  pointer-events: none;
-  z-index: 9;
+  margin-block: -6rem -8rem;
 }
 
 .timeline-fade-bottom {
-  position: sticky;
+  --fade-direction: to top;
   bottom: 0;
-  left: 0;
-  margin-top: -10rem;
-  margin-left: -3rem;
-  width: calc(100% + 6rem);
-  height: 14rem;
-  margin-bottom: -4rem;
-  background: linear-gradient(to top,
-    var(--background) 0%, var(--background) 15%,
-    color-mix(in srgb, var(--background) 90%, transparent) 25%,
-    color-mix(in srgb, var(--background) 60%, transparent) 35%,
-    color-mix(in srgb, var(--background) 20%, transparent) 45%,
-    transparent 55%);
-  pointer-events: none;
-  z-index: 9;
+  margin-block: -10rem -4rem;
   transition: opacity 0.3s ease;
 }
 
@@ -155,7 +142,7 @@
   grid-template-columns: 1fr 1fr;
   column-gap: var(--timeline-gap);
   align-items: start;
-  margin-bottom: 2.5rem;
+  margin-bottom: var(--timeline-entry-gap);
 }
 
 .timeline-entry:nth-child(odd of .timeline-entry) .entry-content {
@@ -189,11 +176,11 @@
 }
 
 .timeline-entry:nth-child(odd of .timeline-entry) .entry-connector {
-  left: calc(var(--timeline-axis) + 0.4rem);
+  left: calc(50% + 0.4rem);
 }
 
 .timeline-entry:nth-child(even of .timeline-entry) .entry-connector {
-  right: calc(var(--timeline-axis) + 0.4rem);
+  right: calc(50% + 0.4rem);
   transform: scaleX(-1);
 }
 
@@ -219,7 +206,6 @@
   font-size: var(--timeline-entry-size);
   color: var(--color-rurikon-600);
   line-height: 1.7;
-  margin: 0 0 var(--timeline-entry-copy-gap) 0;
   transition: color 0.5s cubic-bezier(0.19, 1.0, 0.22, 1.0);
 }
 
@@ -227,19 +213,14 @@
   color: var(--color-rurikon-700);
 }
 
-.entry-content p:last-child { margin-bottom: 0; }
-
 @media (max-width: 768px) {
   .timeline-wrapper {
     --timeline-gap: 2rem;
     --branch-length: 1.25rem;
+    --timeline-entry-gap: 2rem;
   }
 
-  .timeline-fade-top {
-    margin-left: 0;
-    width: 100%;
-  }
-
+  .timeline-fade-top,
   .timeline-fade-bottom {
     margin-left: 0;
     width: 100%;
@@ -248,8 +229,5 @@
   .sticky-year-indicator {
     top: 0.25rem;
     padding: 0.2rem 0.4rem;
-    z-index: 40;
   }
-
-  .timeline-entry { margin-bottom: 2rem; }
 }
