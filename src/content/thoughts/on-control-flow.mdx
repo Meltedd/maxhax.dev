@@ -29,7 +29,7 @@ Because `strcpy(){:c}` takes no length, it keeps copying bytes from `input` unti
 
 If data memory is executable, the input can include instructions and overwrite `handler` with an address back into the buffer.
 
-<BlockSideTitle title="The overflow changes the address stored in handler.">
+<Sidenote title="The overflow changes the address stored in handler.">
 ```txt
 Before overflow:
 +---------+------------------------+
@@ -45,7 +45,7 @@ After overflow:
 | handler | -> buffer              |
 +---------+------------------------+
 ```
-</BlockSideTitle>
+</Sidenote>
 
 When the program calls `handler`, the processor loads that address and starts executing the bytes that `strcpy(){:c}` copied in as text.
 
@@ -59,7 +59,7 @@ Even after DEP keeps code from running on the stack, ordinary returns still read
 
 You may now wonder (as I did): "If everything ROP runs is code the processor would execute anyway, how is it supposed to know anything is wrong?" Good question! It can't, really. All it checks is whether an address is executable, and everything ROP runs already is. Each `ret{:asm}` reads its address from the stack, which the attacker controls. A control-flow check restricts where each `call{:asm}` and `ret{:asm}` can go:
 
-<BlockSideTitle title="Control flow checks connect the branch to where it lands.">
+<Sidenote title="Control flow checks connect the branch to where it lands.">
 ```txt
 Normal flow:
 call [Object.handler]     -> handle()
@@ -68,7 +68,7 @@ ret  [saved return addr]  -> after call
 ROP flow:
 ret  [overwritten addr]   -> code fragment
 ```
-</BlockSideTitle>
+</Sidenote>
 
 The possible targets for each indirect call are fixed at compile time, so the compiler adds a [CFI](https://en.wikipedia.org/wiki/Control-flow_integrity) (Control Flow Integrity) check that `handler` points to one of them before the call goes through. An overflow can then only redirect `handler` to another function on that list.
 

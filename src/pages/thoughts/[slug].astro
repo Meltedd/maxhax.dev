@@ -1,10 +1,10 @@
 ---
 import { getCollection, render } from 'astro:content'
-import BlockSideTitle from '@/components/BlockSideTitle.astro'
 import Code from '@/components/Code.astro'
 import Image from '@/components/Image.astro'
 import Link from '@/components/Link.astro'
 import MusicPlayer from '@/components/MusicPlayer.astro'
+import Sidenote from '@/components/Sidenote.astro'
 import Layout from '@/layouts/Layout.astro'
 
 export async function getStaticPaths() {
@@ -24,6 +24,6 @@ const { Content } = await render(thought)
     >
       ← thoughts
     </a>
-    <Content components={{ code: Code, img: Image, a: Link, BlockSideTitle, MusicPlayer }} />
+    <Content components={{ code: Code, img: Image, a: Link, MusicPlayer, Sidenote }} />
   </article>
 </Layout>

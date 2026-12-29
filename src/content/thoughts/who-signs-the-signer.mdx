@@ -16,9 +16,9 @@ Say you connect to your bank over an encrypted connection. Nobody can read the t
 
 So, who vouches for the CA? Usually another CA, and the chain keeps going until it reaches a root:
 
-<BlockSideTitle title="A website's certificate chains through an intermediate CA to a self-signed root.">
+<Sidenote title="A website's certificate chains through an intermediate CA to a self-signed root.">
 <div class="framed">![Certificate Chain](../../assets/certificate-chain.png)</div>
-</BlockSideTitle>
+</Sidenote>
 
 The root is the one that signed itself. It's only trusted because it's on a list that ships with your browser or operating system, called a root store.
 
