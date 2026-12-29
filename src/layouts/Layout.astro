@@ -2,7 +2,6 @@
 import '../styles/global.css'
 import { Font } from 'astro:assets'
 import { ClientRouter } from 'astro:transitions'
-import Analytics from '@vercel/analytics/astro'
 
 interface Props {
   title?: string
@@ -115,6 +114,5 @@ const { pathname } = Astro.url
         </div>
       </main>
     </div>
-    <Analytics />
   </body>
 </html>
