@@ -11,7 +11,8 @@ I rewrote [TinyNuke's](https://github.com/rossja/TinyNuke) HVNC module as a stan
 Windows supports multiple desktop objects per session, and the visible desktop is just one of them. You can create another desktop, switch a thread to it, and start processes there. Those processes still create normal windows and receive normal window messages, but they are attached to a desktop the user is not viewing:
 
 ```cpp
-HDESK hDesk = CreateDesktopA("HiddenDesktop", NULL, NULL, 0, GENERIC_ALL, NULL);
+HDESK hDesk = CreateDesktopA("HiddenDesktop", NULL, NULL, 0,
+                             GENERIC_ALL, NULL);
 SetThreadDesktop(hDesk);
 
 STARTUPINFO si = {0};
@@ -140,7 +141,8 @@ sprintf(cmd, "\"C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe\" "
 STARTUPINFO si = {0};
 si.cb = sizeof(si);
 si.lpDesktop = "HiddenDesktop";
-CreateProcess(NULL, cmd, NULL, NULL, FALSE, 0, NULL, NULL, &si, &pi);
+CreateProcess(NULL, cmd, NULL, NULL, FALSE, 0,
+              NULL, NULL, &si, &pi);
 ```
 
 For more details, see: [github.com/Meltedd/HVNC](https://github.com/Meltedd/HVNC)

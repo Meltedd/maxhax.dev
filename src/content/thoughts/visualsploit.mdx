@@ -33,7 +33,10 @@ This import brings in hundreds of targets, and BeforeBuild is a common extension
 
 The `InitialTargets` attribute forces execution when the project loads:
 ```xml
-<Project ToolsVersion="15.0" InitialTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+<Project
+  ToolsVersion="15.0"
+  InitialTargets="Build"
+  xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
 ```
 
 Setting `<Project InitialTargets="Build">{:xml}` makes MSBuild evaluate the Build target immediately. If your Build target or any of its dependencies contain malicious commands, they execute as soon as Visual Studio opens the file.
@@ -42,12 +45,16 @@ Setting `<Project InitialTargets="Build">{:xml}` makes MSBuild evaluate the Buil
 
 Since project files are XML, you inject by inserting valid MSBuild syntax into an existing project. Older .NET Framework projects end with an Import statement followed by the closing Project tag:
 ```xml
+<Project>
+  ...
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
 ```
 
 Adding a target before that closing tag enables execution:
 ```xml
+<Project>
+  ...
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <Target Name="BeforeBuild">
     <Exec Command="powershell -command ..." />
